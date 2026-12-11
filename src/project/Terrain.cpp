@@ -151,6 +151,29 @@ namespace openglgp::project
                     { a, c, b, b, c, d });
             }
         }
+        for (std::size_t k = 0; k < m_indices.size(); k += 3)
+        {
+            const std::uint32_t a = m_indices[k];
+            const std::uint32_t b = m_indices[k + 1];
+            const std::uint32_t c = m_indices[k + 2];
+
+            const glm::vec3 edge1 =
+                m_vertices[b].position - m_vertices[a].position;
+
+            const glm::vec3 edge2 =
+                m_vertices[c].position - m_vertices[a].position;
+
+            const glm::vec3 normal = glm::cross(edge1, edge2);
+
+            m_vertices[a].normal += normal;
+            m_vertices[b].normal += normal;
+            m_vertices[c].normal += normal;
+        }
+
+        for (TerrainVertex& vertex : m_vertices)
+        {
+            vertex.normal = glm::normalize(vertex.normal);
+        }
 
         m_vertexCount = static_cast<int>(m_vertices.size());
         m_indexCount = static_cast<int>(m_indices.size());
@@ -196,6 +219,12 @@ namespace openglgp::project
         m_vao.attribFormat(
             1, 3, GL_FLOAT, GL_FALSE,
             offsetof(TerrainVertex, color));
+        m_vao.attribFormat(
+            3, 3, GL_FLOAT, GL_FALSE,
+            offsetof(TerrainVertex, normal));
+
+        m_vao.attribBinding(3, 0);
+        m_vao.enableAttrib(3);
 
        
         m_vao.attribBinding(1, 0);
@@ -227,5 +256,40 @@ namespace openglgp::project
         
         m_vao.unbind();
     }
+    float Terrain::heightAt(float x, float z) const
+    {
+        const int N = m_params.gridSize;
+        const float half = m_params.worldSize * 0.5f;
+        const float step = m_params.worldSize / (N - 1);
 
+        const float gx = std::clamp(
+            (x + half) / step, 0.0f, static_cast<float>(N - 1));
+
+        const float gz = std::clamp(
+            (z + half) / step, 0.0f, static_cast<float>(N - 1));
+
+        const int i = std::min(static_cast<int>(gx), N - 2);
+        const int j = std::min(static_cast<int>(gz), N - 2);
+
+        const float u = gx - i;
+        const float v = gz - j;
+
+        const std::size_t a = static_cast<std::size_t>(j) * N + i;
+        const std::size_t b = a + 1;
+        const std::size_t c = a + N;
+        const std::size_t d = c + 1;
+
+        const float ha = m_vertices[a].position.y;
+        const float hb = m_vertices[b].position.y;
+        const float hc = m_vertices[c].position.y;
+        const float hd = m_vertices[d].position.y;
+
+        if (u + v <= 1.0f)
+        {
+            return ha + u * (hb - ha) + v * (hc - ha);
+        }
+
+        return hd + (1.0f - u) * (hc - hd)
+            + (1.0f - v) * (hb - hd);
+    }
 } 

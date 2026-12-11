@@ -172,7 +172,7 @@ ExitCode Application::run()
             // converted a second time.
             glDisable(GL_FRAMEBUFFER_SRGB);
             ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-
+            project->finishGpuFrame();
             window->swapBuffers();
             ++completedFrames;
         }

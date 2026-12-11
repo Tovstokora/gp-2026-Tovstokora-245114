@@ -16,6 +16,7 @@ namespace openglgp::project
         glm::vec3 position;
         glm::vec3 color;
         glm::vec2 uv;
+        glm::vec3 normal{ 0.0f };
     };
 
     class Terrain
@@ -27,6 +28,7 @@ namespace openglgp::project
         int vertexCount()   const { return m_vertexCount; }
         int triangleCount() const { return m_indexCount / 3; }
         int indexCount()    const { return m_indexCount; }
+        float heightAt(float x, float z) const;
     private:
         void buildCpuData(const TerrainGenerator& gen);
         void uploadToGpu();

@@ -11,10 +11,10 @@ namespace openglgp::project::gl
     {
     public:
         GLBuffer() = default;
-        GLBuffer(const void* data, std::size_t sizeBytes, const char* label)
+        GLBuffer(const void* data, std::size_t sizeBytes, const char* label, GLbitfield flags = 0)
         {
             glCreateBuffers(1, &m_id);
-            glNamedBufferStorage(m_id, sizeBytes, data, 0);
+            glNamedBufferStorage(m_id, sizeBytes, data, flags);
             if (label) glObjectLabel(GL_BUFFER, m_id, -1, label);
         }
         ~GLBuffer() { if (m_id) glDeleteBuffers(1, &m_id); }
@@ -24,10 +24,12 @@ namespace openglgp::project::gl
         GLBuffer& operator=(GLBuffer&& o) noexcept {
             if (this != &o) { if (m_id) glDeleteBuffers(1, &m_id); m_id = o.m_id; o.m_id = 0; }
             return *this;
+
         }
         GLuint id() const { return m_id; }
     private:
         GLuint m_id = 0;
+
     };
 
 }

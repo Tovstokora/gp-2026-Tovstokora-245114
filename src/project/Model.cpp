@@ -165,7 +165,14 @@ namespace openglgp::project
         const Part& part = m_parts.at(index);
         const Material& material = m_materials[part.material];
 
-        shader.setMat4("uModel", model * part.transform);
+        const glm::mat4 modelMatrix = model * part.transform;
+
+        shader.setMat4("uModel", modelMatrix);
+
+        shader.setMat3(
+            "uNormalMatrix",
+            glm::transpose(glm::inverse(glm::mat3(modelMatrix))));
+
         shader.setVec3("uColor", material.color);
         shader.setInt("uHasTexture", material.texture >= 0);
 
@@ -174,4 +181,5 @@ namespace openglgp::project
 
         part.mesh.draw();
     }
-}
+
+} // namespace openglgp::project

@@ -14,6 +14,10 @@ namespace openglgp::project
         void init();
         void update(GLFWwindow* w, float dt, bool uiWantsMouse, bool uiWantsKeyboard);
         void reset();
+        glm::vec3 position() const
+        {
+            return m_pos;
+        }
         glm::mat4 viewMatrix() const;
         glm::mat4 projectionMatrix(float aspect) const;
         float fov()   const { return m_fov; }

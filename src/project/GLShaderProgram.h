@@ -51,6 +51,15 @@ namespace openglgp::project::gl
         }
         void use() const { glUseProgram(m_id); }
         GLuint id() const { return m_id; }
+        void setMat3(const char* name, const glm::mat3& matrix) const
+        {
+            glProgramUniformMatrix3fv(
+                m_id,
+                glGetUniformLocation(m_id, name),
+                1,
+                GL_FALSE,
+                glm::value_ptr(matrix));
+        }
         void setMat4(const char* n, const glm::mat4& m) const {
             glProgramUniformMatrix4fv(m_id, glGetUniformLocation(m_id, n), 1, GL_FALSE, glm::value_ptr(m));
         }
@@ -61,6 +70,13 @@ namespace openglgp::project::gl
 
         void setInt(const char* n, int v) const {
             glProgramUniform1i(m_id, glGetUniformLocation(m_id, n), v);
+        }
+        void setFloat(const char* name, float value) const
+        {
+            glProgramUniform1f(
+                m_id,
+                glGetUniformLocation(m_id, name),
+                value);
         }
     private:
         struct ShaderHandle {
